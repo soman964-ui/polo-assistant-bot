@@ -267,7 +267,7 @@ async def show_maintenance(m: Message):
             elif a["status"] == "risk":
                 detail = " — порог пройден, проверьте узел"
             att_lines.append(f"{PAIN_ICON[a['status']]} <b>{a['pain']['name']}</b>{detail}")
-        lines.append("\n🩺 <b>Внимание по пробегу</b> (подробности: 📚 Справочник → «Боли и решения»):\n" + "\n".join(att_lines))
+        lines.append("\n🩺 <b>Внимание по пробегу</b> (подробности: 📚 Справочник → «Причины и решения»):\n" + "\n".join(att_lines))
     await m.answer(
         "🔧 <b>Статус обслуживания</b>\n\n" + "\n".join(lines),
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
@@ -484,7 +484,7 @@ REF_KB = InlineKeyboardMarkup(inline_keyboard=[
      InlineKeyboardButton(text="⚙️ Коробки", callback_data="ref:gearboxes")],
     [InlineKeyboardButton(text="⭐ Комплектации", callback_data="ref:trims"),
      InlineKeyboardButton(text="🛢 Жидкости", callback_data="ref:fluids")],
-    [InlineKeyboardButton(text="🩺 Боли и решения", callback_data="ref:pains")],
+    [InlineKeyboardButton(text="🩺 Причины и решения", callback_data="ref:pains")],
     [InlineKeyboardButton(text="🔗 Источники", callback_data="ref:sources")],
 ])
 
@@ -559,7 +559,7 @@ async def ref_pains(cb: CallbackQuery):
                for pain in pains]
     note = " (подобрано под ваш автомобиль)" if p else ""
     await cb.message.edit_text(
-        f"🩺 <b>Боли и решения</b>{note}\nВыберите узел:",
+        f"🩺 <b>Причины и решения</b>{note}\nВыберите узел:",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
     await cb.answer()
 
