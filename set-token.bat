@@ -1,5 +1,5 @@
 @echo off
-chcp 65001 >/dev/null
+chcp 65001 >nul
 title Установка токена бота
 echo ============================================
 echo   Сохранение токена в переменную окружения
@@ -17,7 +17,7 @@ if "%TOKEN%"=="" (
     pause
     exit /b 1
 )
-setx BOT_TOKEN "%TOKEN%" >/dev/null
+setx BOT_TOKEN "%TOKEN%" >nul
 if errorlevel 1 (
     echo.
     echo ОШИБКА: не удалось сохранить переменную.

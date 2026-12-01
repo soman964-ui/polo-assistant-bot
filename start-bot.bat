@@ -1,5 +1,5 @@
 @echo off
-chcp 65001 >/dev/null
+chcp 65001 >nul
 cd /d "%~dp0"
 title Polo Assistant Bot
 echo ============================================
