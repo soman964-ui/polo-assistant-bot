@@ -11,6 +11,8 @@ import os
 from datetime import date
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -46,7 +48,7 @@ def load_token() -> str:
     return token
 
 
-bot = Bot(load_token())
+bot = Bot(load_token(), default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher(storage=MemoryStorage())
 
 # ── Клавиатуры ───────────────────────────────────────────────
