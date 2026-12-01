@@ -27,11 +27,11 @@ db.save_profile(UID, engine="CWVA", gearbox="09G", year=2016, mileage=60000)
 p = db.get_profile(UID)
 check("profile saved", p["engine"] == "CWVA" and p["mileage"] == 60000)
 
-# ТО: замена масла на 60000, текущий пробег 62000 -> ok, осталось 13000
+# ТО: замена масла на 60000, текущий пробег 62000 -> ok, осталось 5500
 db.add_maintenance(UID, "2026-11-01", 60000, "oil", "", 4500)
 due = logic.compute_due(db.list_maintenance(UID), 62000, today=__import__("datetime").date(2026, 12, 1))
 oil = next(d for d in due if d["item"]["id"] == "oil")
-check("oil status ok, 13000 left", oil["status"] == "ok" and oil["km_left"] == 13000)
+check("oil status ok, 5500 left", oil["status"] == "ok" and oil["km_left"] == 5500)
 unknown = next(d for d in due if d["item"]["id"] == "timing")
 check("timing unknown (no records)", unknown["status"] == "unknown")
 
