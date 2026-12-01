@@ -16,11 +16,20 @@ def _add_months(d: date, months: int) -> date:
     return date(y, m, day)
 
 
-def compute_due(records: list[dict], mileage: int, today: date | None = None) -> list[dict]:
-    """Статусы по регламенту: overdue / soon / ok / unknown."""
+def compute_due(records: list[dict], mileage: int, today: date | None = None,
+                profile: dict | None = None) -> list[dict]:
+    """Статусы по регламенту: overdue / soon / ok / unknown.
+    Если передан profile, пункты, привязанные к другой КПП/двигателю, отфильтровываются."""
     today = today or date.today()
     result = []
     for item in kb.SCHEDULE:
+        if profile is not None:
+            gbs = item.get("gearboxes")
+            if gbs is not None and profile.get("gearbox") not in gbs:
+                continue
+            ens = item.get("engines")
+            if ens is not None and profile.get("engine") not in ens:
+                continue
         last = None
         for r in records:
             if r["type_id"] == item["id"]:

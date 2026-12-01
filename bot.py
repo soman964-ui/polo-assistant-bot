@@ -247,7 +247,7 @@ async def show_maintenance(m: Message):
         await m.answer("Сначала настройте профиль — кнопка «🚗 Мой Polo».")
         return
     records = db.list_maintenance(m.from_user.id)
-    due = compute_due(records, p["mileage"])
+    due = compute_due(records, p["mileage"], profile=p)
     lines = []
     for d in due:
         left = ""
@@ -294,8 +294,13 @@ async def maint_history(cb: CallbackQuery):
 
 @dp.callback_query(F.data == "maint:add")
 async def maint_add(cb: CallbackQuery, state: FSMContext):
-    buttons = [[InlineKeyboardButton(text=i["name"], callback_data=f"maint:type:{i['id']}")]
-               for i in kb.SCHEDULE]
+    p = db.get_profile(cb.from_user.id)
+    buttons = []
+    for i in kb.SCHEDULE:
+        gbs = i.get("gearboxes")
+        if gbs is not None and (not p or p.get("gearbox") not in gbs):
+            continue
+        buttons.append([InlineKeyboardButton(text=i["name"], callback_data=f"maint:type:{i['id']}")])
     await cb.message.answer("Что делали?", reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
     await cb.answer()
 

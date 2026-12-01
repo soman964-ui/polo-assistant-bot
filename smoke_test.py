@@ -35,6 +35,15 @@ check("oil status ok, 5500 left", oil["status"] == "ok" and oil["km_left"] == 55
 unknown = next(d for d in due if d["item"]["id"] == "timing")
 check("timing unknown (no records)", unknown["status"] == "unknown")
 
+# Фильтрация регламента по КПП профиля
+prof_cwva_09g = db.get_profile(UID)
+due_p = logic.compute_due(db.list_maintenance(UID), 62000, profile=prof_cwva_09g)
+check("due: atf kept for 09G", any(d["item"]["id"] == "atf" for d in due_p))
+check("due: dsg hidden for 09G", not any(d["item"]["id"] == "dsg" for d in due_p))
+prof_mech = {"engine": "CWVB", "gearbox": "MQ200-5", "mileage": 62000}
+due_m = logic.compute_due(db.list_maintenance(UID), 62000, profile=prof_mech)
+check("due: atf+dsg hidden for МКПП", not any(d["item"]["id"] in ("atf", "dsg") for d in due_m))
+
 # Авто-поднятие пробега
 check("mileage bumped to 60000+", db.get_profile(UID)["mileage"] == 60000)
 
