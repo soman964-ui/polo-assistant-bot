@@ -162,17 +162,36 @@ async def set_engine(cb: CallbackQuery, state: FSMContext):
 async def set_gearbox(cb: CallbackQuery, state: FSMContext):
     await state.update_data(gearbox=cb.data.split(":")[1])
     await state.set_state(ProfileFSM.year)
-    await cb.message.edit_text("Год выпуска? (2012–2022)")
+    data = await state.get_data()
+    await cb.message.edit_text(f"Год выпуска? {engine_years_text(data.get('engine'))}")
     await cb.answer()
+
+
+def engine_years(engine_code: str | None) -> tuple[int, int]:
+    """Диапазон лет выпуска конкретного двигателя (из карточки вида '2010–2015')."""
+    years = kb.ENGINES.get(engine_code or "", {}).get("years", "2010–2022")
+    try:
+        a, b = years.replace(" ", "").split("–")
+        return int(a), int(b)
+    except ValueError:
+        return 2010, 2022
+
+
+def engine_years_text(engine_code: str | None) -> str:
+    a, b = engine_years(engine_code)
+    return f"({a}–{b} — годы выпуска {engine_code or 'этого двигателя'})"
 
 
 @dp.message(ProfileFSM.year)
 async def set_year(m: Message, state: FSMContext):
+    data = await state.get_data()
+    y_from, y_to = engine_years(data.get("engine"))
     try:
         year = int(m.text.strip())
-        assert 2012 <= year <= 2022
+        assert y_from <= year <= y_to
     except (ValueError, AssertionError):
-        await m.answer("Введите год от 2012 до 2022 (годы выпуска Polo для РФ):")
+        await m.answer(f"❌ Двигатель {data.get('engine')} выпускался только с {y_from} по {y_to} год.\n"
+                       f"Введите год из этого диапазона:")
         return
     await state.update_data(year=year)
     await state.set_state(ProfileFSM.mileage)

@@ -43,6 +43,8 @@ check("due: dsg hidden for 09G", not any(d["item"]["id"] == "dsg" for d in due_p
 prof_mech = {"engine": "CWVB", "gearbox": "MQ200-5", "mileage": 62000}
 due_m = logic.compute_due(db.list_maintenance(UID), 62000, profile=prof_mech)
 check("due: atf+dsg hidden for МКПП", not any(d["item"]["id"] in ("atf", "dsg") for d in due_m))
+check("due: mtf shown for МКПП", any(d["item"]["id"] == "mtf" for d in due_m))
+check("due: mtf hidden for 09G", not any(d["item"]["id"] == "mtf" for d in due_p))
 
 # Авто-поднятие пробега
 check("mileage bumped to 60000+", db.get_profile(UID)["mileage"] == 60000)
