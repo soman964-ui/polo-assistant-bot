@@ -14,15 +14,26 @@ Telegram-бот для владельцев VW Polo Sedan (2010–2020) и Polo 
 
 ## Запуск
 
+### Windows (простой способ)
+
+1. Дважды кликните **`set-token.bat`** и вставьте токен от [@BotFather](https://t.me/BotFather) — он сохранится в переменную окружения `BOT_TOKEN` (только на вашем ПК, никуда не отправляется)
+2. Дважды кликните **`start-bot.bat`** — бот запущен
+
+### Вручную (любая ОС)
+
 ```bash
 pip install -r requirements.txt
 ```
 
-Положите токен от [@BotFather](https://t.me/BotFather) в файл `token.txt` рядом с `bot.py`
-(или задайте переменную окружения `BOT_TOKEN`):
+Токен можно задать двумя способами — переменной окружения или файлом `token.txt` рядом с `bot.py`:
 
 ```bash
+# вариант 1: переменная окружения
+export BOT_TOKEN="123456789:AAxxxxx..."
+
+# вариант 2: файл
 echo "123456789:AAxxxxx..." > token.txt
+
 python bot.py
 ```
 
