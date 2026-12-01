@@ -1,13 +1,14 @@
 @echo off
+chcp 65001 >/dev/null
 cd /d "%~dp0"
 title Polo Assistant Bot
 echo ============================================
-echo   Polo Assistant Bot запускается...
-echo   Не закрывайте это окно, пока бот работает.
-echo   Чтобы остановить бота - просто закройте окно.
+echo   Polo Assistant Bot ╨╖╨░╨┐╤Г╤Б╨║╨░╨╡╤В╤Б╤П...
+echo   ╨Э╨╡ ╨╖╨░╨║╤А╤Л╨▓╨░╨╣╤В╨╡ ╤Н╤В╨╛ ╨╛╨║╨╜╨╛, ╨┐╨╛╨║╨░ ╨▒╨╛╤В ╤А╨░╨▒╨╛╤В╨░╨╡╤В.
+echo   ╨з╤В╨╛╨▒╤Л ╨╛╤Б╤В╨░╨╜╨╛╨▓╨╕╤В╤М ╨▒╨╛╤В╨░ - ╨┐╤А╨╛╤Б╤В╨╛ ╨╖╨░╨║╤А╨╛╨╣╤В╨╡ ╨╛╨║╨╜╨╛.
 echo ============================================
 echo.
-"C:\Users\Рашит\AppData\Roaming\kimi-desktop\daimon-share\daimon\runtime\python\.venv\Scripts\python.exe" bot.py
+"C:\Users\╨а╨░╤И╨╕╤В\AppData\Roaming\kimi-desktop\daimon-share\daimon\runtime\python\.venv\Scripts\python.exe" bot.py
 echo.
-echo Бот остановлен.
+echo ╨С╨╛╤В ╨╛╤Б╤В╨░╨╜╨╛╨▓╨╗╨╡╨╜.
 pause
