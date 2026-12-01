@@ -60,6 +60,28 @@ hits = logic.search_kb("тормозная жидкость")
 check("search schedule item", len(hits) > 0)
 hits = logic.search_kb("абракадабра xyz")
 check("search no results", len(hits) == 0)
+hits = logic.search_kb("стучит на холодную")
+check("search pain by symptom", any("CFN" in t or "поршн" in t for t, _ in hits))
+hits = logic.search_kb("толкается автомат толчки")
+check("search 09G pain", any("09G" in t for t, _ in hits))
+
+# Боли и рекомендации по пробегу
+# Профиль CWVA + 09G, пробег 61000 -> масложор always, помпа soon(60000-61000=-1000? нет: soon от 45000..60000 => risk), 09G risk
+att = logic.attention_items(db.get_profile(UID))
+names = [a["pain"]["name"] for a in att]
+check("attention: масложор CWVA always", any("Масложор" in n for n in names))
+check("attention: помпа 60k risk", any(a["pain"]["id"] == "cwv-pump" and a["status"] == "risk" for a in att))
+check("attention: 09G risk", any(a["pain"]["id"] == "09g-heat" and a["status"] == "risk" for a in att))
+check("attention: DQ200 not for 09G profile", not any(a["pain"]["id"] == "dq200-clutch" for a in att))
+check("attention: CFN pains not for CWVA", not any(a["pain"]["id"] == "cfn-knock" for a in att))
+# Низкий пробег: рейка soon с 20 ткм, помпа early
+db.save_profile(UID, mileage=22000)
+att2 = logic.attention_items(db.get_profile(UID))
+check("attention: рейка soon at 22k", any(a["pain"]["id"] == "steering-rack" and a["status"] == "soon" for a in att2))
+check("attention: помпа early at 22k", not any(a["pain"]["id"] == "cwv-pump" for a in att2))
+card = logic.pain_card(next(x for x in logic.kb.PAINS if x["id"] == "steering-rack"))
+check("pain card has solutions", "6RU423057" in card and "Что делать" in card)
+db.save_profile(UID, mileage=61000)
 
 # Карточки
 check("engine card has parts", "Mann" in logic.engine_card("CWVA"))

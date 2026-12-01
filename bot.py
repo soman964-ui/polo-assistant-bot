@@ -28,7 +28,8 @@ from aiogram.types import (
 
 import db
 import kb
-from logic import average_consumption, compute_due, engine_card, fmt_km, fmt_rub, gearbox_card, search_kb
+from logic import (PAIN_ICON, attention_items, average_consumption, compute_due,
+                   engine_card, fmt_km, fmt_rub, gearbox_card, pain_applies, pain_card, search_kb)
 
 logging.basicConfig(level=logging.INFO)
 
@@ -255,6 +256,18 @@ async def show_maintenance(m: Message):
         elif d["days_left"] is not None:
             left = f"осталось {d['days_left']} дн." if d["days_left"] > 0 else f"просрочено на {-d['days_left']} дн."
         lines.append(f"{STATUS_ICON[d['status']]} <b>{d['item']['name']}</b>" + (f"\n   {left}" if left else ""))
+    # Рекомендации по «болячкам» с учётом двигателя/коробки и пробега
+    attention = attention_items(p)
+    if attention:
+        att_lines = []
+        for a in attention:
+            detail = ""
+            if a["status"] == "soon" and a["km_left"]:
+                detail = f" — порог через {fmt_km(a['km_left'])}"
+            elif a["status"] == "risk":
+                detail = " — порог пройден, проверьте узел"
+            att_lines.append(f"{PAIN_ICON[a['status']]} <b>{a['pain']['name']}</b>{detail}")
+        lines.append("\n🩺 <b>Внимание по пробегу</b> (подробности: 📚 Справочник → «Боли и решения»):\n" + "\n".join(att_lines))
     await m.answer(
         "🔧 <b>Статус обслуживания</b>\n\n" + "\n".join(lines),
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
@@ -471,6 +484,7 @@ REF_KB = InlineKeyboardMarkup(inline_keyboard=[
      InlineKeyboardButton(text="⚙️ Коробки", callback_data="ref:gearboxes")],
     [InlineKeyboardButton(text="⭐ Комплектации", callback_data="ref:trims"),
      InlineKeyboardButton(text="🛢 Жидкости", callback_data="ref:fluids")],
+    [InlineKeyboardButton(text="🩺 Боли и решения", callback_data="ref:pains")],
     [InlineKeyboardButton(text="🔗 Источники", callback_data="ref:sources")],
 ])
 
@@ -534,6 +548,30 @@ async def ref_fluids(cb: CallbackQuery):
     await cb.message.edit_text(
         "🛢 <b>Жидкости и объёмы</b>\n\n" + "\n\n".join(lines) +
         "\n\n<b>Общие расходники:</b>\n\n" + parts)
+    await cb.answer()
+
+
+@dp.callback_query(F.data == "ref:pains")
+async def ref_pains(cb: CallbackQuery):
+    p = db.get_profile(cb.from_user.id)
+    pains = [pain for pain in kb.PAINS if pain_applies(pain, p)]
+    buttons = [[InlineKeyboardButton(text=pain["name"], callback_data=f"pain:{pain['id']}")]
+               for pain in pains]
+    note = " (подобрано под ваш автомобиль)" if p else ""
+    await cb.message.edit_text(
+        f"🩺 <b>Боли и решения</b>{note}\nВыберите узел:",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
+    await cb.answer()
+
+
+@dp.callback_query(F.data.startswith("pain:"))
+async def pain_detail(cb: CallbackQuery):
+    pain = next((x for x in kb.PAINS if x["id"] == cb.data.split(":")[1]), None)
+    if not pain:
+        await cb.answer("Не найдено")
+        return
+    await cb.message.edit_text(pain_card(pain), reply_markup=InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text="◀️ К списку", callback_data="ref:pains")]]))
     await cb.answer()
 
 

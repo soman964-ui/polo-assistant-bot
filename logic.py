@@ -73,6 +73,57 @@ def fmt_rub(n: float) -> str:
     return f"{int(round(n)):,} ₽".replace(",", " ")
 
 
+# ── Боли и решения: статусы по пробегу ───────────────────────
+
+def pain_status(pain: dict, mileage: int) -> tuple[str, int | None]:
+    """('always', None) | ('soon', km_left) | ('risk', None) | ('early', km_left)."""
+    check = pain.get("km_check")
+    if check is None:
+        return "always", None
+    warn = pain.get("km_warn", 15000)
+    if mileage >= check:
+        return "risk", None
+    if mileage >= check - warn:
+        return "soon", check - mileage
+    return "early", check - mileage
+
+
+def pain_applies(pain: dict, profile: dict | None) -> bool:
+    if not profile:
+        return True
+    if pain["engines"] is not None and profile.get("engine") not in pain["engines"]:
+        return False
+    if pain["gearboxes"] is not None and profile.get("gearbox") not in pain["gearboxes"]:
+        return False
+    return True
+
+
+def attention_items(profile: dict) -> list[dict]:
+    """Рекомендации по пробегу: только статусы always/soon/risk, отсортированы по важности."""
+    mileage = profile["mileage"]
+    rank = {"risk": 0, "soon": 1, "always": 2}
+    items = []
+    for pain in kb.PAINS:
+        if not pain_applies(pain, profile):
+            continue
+        status, km_left = pain_status(pain, mileage)
+        if status == "early":
+            continue
+        items.append({"pain": pain, "status": status, "km_left": km_left})
+    items.sort(key=lambda x: rank[x["status"]])
+    return items
+
+
+PAIN_ICON = {"risk": "🔴", "soon": "🟡", "always": "💡"}
+
+
+def pain_card(pain: dict) -> str:
+    solutions = "\n".join(f"{i}. {s}" for i, s in enumerate(pain["solutions"], 1))
+    check = pain.get("km_check")
+    threshold = f"\nПорог внимания: {fmt_km(check)}" if check else "\nАктуально на любом пробеге"
+    return f"🩺 <b>{pain['name']}</b>{threshold}\n\n{pain['problem']}\n\n<b>Что делать:</b>\n{solutions}"
+
+
 # ── Поиск по базе знаний ─────────────────────────────────────
 
 def _score(query: str, haystacks: list[str]) -> int:
@@ -118,6 +169,11 @@ def search_kb(query: str) -> list[tuple[str, str]]:
             hits.append((s, item["name"],
                          f"🔧 <b>{item['name']}</b>\nИнтервал: {item['km'] and fmt_km(item['km']) or '—'}"
                          f"{' / ' + str(item['months']) + ' мес.' if item['months'] else ''}\n{item['note']}"))
+
+    for pain in kb.PAINS:
+        s = _score(query, [pain["name"], pain["symptoms"], pain["problem"]])
+        if s:
+            hits.append((s + 2, pain["name"], pain_card(pain)))  # симптомы приоритетнее
 
     hits.sort(key=lambda x: -x[0])
     return [(t, txt) for _, t, txt in hits[:3]]
